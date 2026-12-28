@@ -1,0 +1,5 @@
+{"id": "seed-tracker-incremental", "title": "增量分类：12/21 快照之后的新 tracker 行", "task": "tracker-classify-incremental", "params": {}, "priority": 50, "notes": "Classify Submitted/Rejected rows added to the job tracker after the 2026-12-21 snapshot, same schema as the tracker-classify experiment."}
+{"id": "seed-jd-skill-stats", "title": "JD 技能词频统计：基于已分类结果汇总技能需求趋势", "task": "jd-skill-stats", "params": {}, "priority": 40, "notes": "Runs over the tracker-classify results once coverage completes."}
+{"id": "seed-repo-walkthrough", "title": "仓库导览：geo-engine / algo-coach 源码中文说明", "task": "repo-walkthrough", "params": {"repos": "geo-engine,algo-coach"}, "priority": 30, "notes": ""}
+{"id": "seed-test-generation", "title": "测试生成：quota-harvest 核心模块单元测试草稿", "task": "test-generation", "params": {"target": "quota-harvest core modules"}, "priority": 20, "notes": ""}
+{"id": "seed-doc-translation", "title": "文档双语化：panel 与 quota-harvest 的 README 中英互译", "task": "doc-translation", "params": {}, "priority": 10, "notes": ""}
