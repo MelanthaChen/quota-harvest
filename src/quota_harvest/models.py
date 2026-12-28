@@ -1,0 +1,87 @@
+"""Core data models: Window, Snapshot, Task. Stdlib only."""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+from datetime import datetime
+
+CONFIDENCE_LEVELS = ("A", "B", "C")
+
+
+def _parse_dt(value):
+    if value is None or isinstance(value, datetime):
+        return value
+    return datetime.fromisoformat(value)
+
+
+@dataclass
+class Window:
+    """One quota window of one provider (design section 6.1)."""
+
+    provider: str
+    window_type: str  # "5h" | "weekly" | "monthly" | "daily"
+    resets_at: datetime
+    remaining_pct: float | None = None
+    remaining_calls: int | None = None
+    confidence: str = "B"
+    source: str = "unknown"
+    model: str | None = None
+    daily_cap: int | None = None
+
+    def __post_init__(self):
+        if self.confidence not in CONFIDENCE_LEVELS:
+            raise ValueError(f"confidence must be one of {CONFIDENCE_LEVELS}")
+        if self.remaining_pct is None and self.remaining_calls is not None and self.daily_cap:
+            self.remaining_pct = round(100.0 * self.remaining_calls / self.daily_cap, 2)
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["resets_at"] = self.resets_at.isoformat() if self.resets_at else None
+        return d
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Window":
+        d = dict(d)
+        d["resets_at"] = _parse_dt(d.get("resets_at"))
+        return cls(**d)
+
+
+@dataclass
+class Snapshot:
+    taken_at: datetime
+    windows: list[Window] = field(default_factory=list)
+
+    def to_dict(self) -> dict:
+        return {"taken_at": self.taken_at.isoformat(),
+                "windows": [w.to_dict() for w in self.windows]}
+
+    def to_json(self) -> str:
+        return json.dumps(self.to_dict(), indent=2)
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Snapshot":
+        return cls(taken_at=_parse_dt(d["taken_at"]),
+                   windows=[Window.from_dict(w) for w in d.get("windows", [])])
+
+    @classmethod
+    def from_json(cls, text: str) -> "Snapshot":
+        return cls.from_dict(json.loads(text))
+
+
+@dataclass
+class Task:
+    """One pool task (design section 7). Loaded from a TOML file."""
+
+    id: str
+    title: str
+    command: list[str]
+    providers: list[str] = field(default_factory=list)
+    kind: str = "cli-text"
+    unit_name: str = "unit"
+    est_cost_per_unit: float | None = None
+    max_units_per_night: int = 20
+
+    @classmethod
+    def from_dict(cls, d: dict) -> "Task":
+        known = {f for f in cls.__dataclass_fields__}
+        return cls(**{k: v for k, v in d.items() if k in known})
