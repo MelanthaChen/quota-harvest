@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "quota-harvest"
-version = "0.1.0"
+version = "0.2.0"
 description = "Spend perishable AI subscription/API quota before it resets: a local-first scheduler that feeds interruptible, verifiable background tasks to whichever provider expires first."
 readme = "README.md"
 license = { text = "MIT" }

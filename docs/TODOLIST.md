@@ -13,7 +13,11 @@ quota-harvest todo list
 quota-harvest todo next            # what would run next (no claim)
 quota-harvest run --from-todo      # dry-run: show the claim + plan
 quota-harvest run --from-todo --execute
+quota-harvest auto --execute       # keep going until the queue is drained
 ```
+
+`run --from-todo` works one item per invocation; `auto` loops it --
+see [AUTO.md](AUTO.md).
 
 ## The one rule
 
