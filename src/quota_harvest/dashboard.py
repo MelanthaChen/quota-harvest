@@ -36,6 +36,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from .ledger import Ledger
+from .live_limits import age_label
 from .models import Snapshot, Window
 from .scheduler import STALE_AFTER_SECONDS, decide, reserve_pct
 from .todo import TodoQueue
@@ -274,6 +275,23 @@ def _bar_class(pct: float) -> str:
     return "low"
 
 
+def source_label(window: Window, now: datetime) -> str:
+    """Where a figure came from, in the page's own words.
+
+    Live readings (rate-limit headers from a call the tool itself made,
+    <60 min old) are labelled "live · Nm ago"; ledger-backed figures
+    are labelled "ledger estimate". The two are never presented as if
+    they were the same kind of number.
+    """
+    if window.source == "live":
+        if window.reading_at is not None:
+            return f"live · {age_label(window.reading_at, now)}"
+        return "live"
+    if window.source == "local-ledger":
+        return "ledger estimate"
+    return window.source
+
+
 def window_state(window: Window, now: datetime) -> dict:
     """JSON-safe view of one window; the single source for card rendering."""
     pct = window.remaining_pct if window.remaining_pct is not None else 0.0
@@ -291,6 +309,8 @@ def window_state(window: Window, now: datetime) -> dict:
         "model": window.model,
         "window_type": window.window_type,
         "source": window.source,
+        "source_label": source_label(window, now),
+        "reading_at": window.reading_at.isoformat() if window.reading_at else None,
         "confidence": window.confidence,
         "confidence_label": CONFIDENCE_LABELS.get(window.confidence,
                                                   window.confidence),
@@ -341,7 +361,7 @@ def _card_html(ws: dict) -> str:
     <span>{_esc(ws["window_type"])} window · {_esc(ws["provider"])}</span>
     <span>resets {_esc(ws["resets_label"])} ·
       <span data-resets-at="{_esc(ws["resets_at"])}">{_esc(ws["countdown"])}</span></span>
-    <span>source: {_esc(ws["source"])}</span>
+    <span>source: {_esc(ws["source_label"])}</span>
   </div>
   {ledger_note}
 </section>"""
@@ -846,8 +866,9 @@ def _page(state: dict, *, live: bool) -> str:
 <footer>
   Dry-run by default — quota-harvest only runs work when explicitly told to.
   This dashboard is read-only: it never executes tasks and never spends quota.
-  Ledger-backed numbers are estimates from the local ledger, not live
-  provider readings.
+  Every card labels its source: “live · Nm ago” figures come from
+  rate-limit headers on calls quota-harvest itself made (under 60 minutes
+  old); “ledger estimate” figures are computed from the local ledger.
 </footer>
 </div>
 <script>{script}</script>
