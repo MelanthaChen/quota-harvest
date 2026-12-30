@@ -41,6 +41,9 @@ def test_groq_chat_parses_text_usage_and_rate_limits(stub_api):
     sent = stub_api.requests[0]
     assert sent["path"] == "/chat/completions"
     assert sent["headers"]["Authorization"] == "Bearer test-key"
+    # Bot-filtered providers (Groq behind Cloudflare) reject urllib's
+    # default UA with 403/1010 -- the client must identify itself.
+    assert sent["headers"]["User-Agent"].startswith("quota-harvest/")
     payload = json.loads(sent["body"])
     assert payload["model"] == "gpt-oss-120b"
     assert payload["messages"][-1]["content"] == "Say hello"

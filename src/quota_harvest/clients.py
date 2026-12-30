@@ -36,6 +36,12 @@ from dataclasses import dataclass, field
 DEFAULT_TIMEOUT_SECONDS = 120.0
 _BODY_SNIPPET = 300  # chars of an error body kept in an ApiError message
 
+# Providers behind bot filters (Groq sits behind Cloudflare) reject
+# urllib's default User-Agent outright (HTTP 403, error code 1010)
+# before auth is even checked -- found by the v0.2 live smoke test.
+# Always send an identifying UA.
+USER_AGENT = "quota-harvest/0.2.0 (+https://github.com/MelanthaChen/quota-harvest)"
+
 
 class MissingKeyError(Exception):
     """A required API-key environment variable is not set."""
@@ -144,6 +150,7 @@ class ChatClient:
         body = json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(url, data=body, method="POST")
         request.add_header("Content-Type", "application/json")
+        request.add_header("User-Agent", USER_AGENT)
         for name, value in headers.items():
             request.add_header(name, value)
         try:
