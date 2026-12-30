@@ -35,6 +35,12 @@ approaches -- feeds pool tasks to whichever provider expires first.
 > quota from 3 providers powered 2,410 real classification units through
 > the ledger -- Gemini 1,269 / Groq 481 / Cloudflare 660 -- with zero
 > parse failures and $0 spent.
+>
+> v0.2 smoke test (2026-12-30): the built-in Groq client ran the
+> `summarize` recipe end-to-end against the live API -- 2 units, 1,125
+> tokens, and live rate-limit headers captured (the 100 requests/day
+> limit confirmed from Groq's own headers). The other four built-in
+> clients remain stub-tested until their first live run.
 
 ![quota-harvest dashboard after the dogfood week](docs/assets/dashboard.png)
 
